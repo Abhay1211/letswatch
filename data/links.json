@@ -1,0 +1,50 @@
+{
+  "categories": [
+    {
+      "name": "Movies & Shows",
+      "sites": [
+        { "name": "Netflix", "url": "netflix.com" },
+        { "name": "Prime Video", "url": "primevideo.com" },
+        { "name": "Disney+", "url": "disneyplus.com" },
+        { "name": "HBO Max", "url": "hbomax.com" },
+        { "name": "Apple TV+", "url": "tv.apple.com" },
+        { "name": "Paramount+", "url": "paramountplus.com" },
+        { "name": "Peacock", "url": "peacocktv.com" },
+        { "name": "Hulu", "url": "hulu.com" }
+      ]
+    },
+    {
+      "name": "Anime",
+      "sites": [
+        { "name": "Crunchyroll", "url": "crunchyroll.com" },
+        { "name": "Funimation", "url": "funimation.com" },
+        { "name": "9anime", "url": "9anime.to" },
+        { "name": "Zoro", "url": "zoro.to" },
+        { "name": "AnimePahe", "url": "animepahe.com" }
+      ]
+    },
+    {
+      "name": "Manga",
+      "sites": [
+        { "name": "MangaDex", "url": "mangadex.org" },
+        { "name": "MangaKakalot", "url": "mangakakalot.com" },
+        { "name": "MangaSee", "url": "mangasee123.com" }
+      ]
+    },
+    {
+      "name": "Live TV & Sports",
+      "sites": [
+        { "name": "Hotstar", "url": "hotstar.com" },
+        { "name": "SonyLiv", "url": "sonyliv.com" },
+        { "name": "ESPN", "url": "espn.com" }
+      ]
+    },
+    {
+      "name": "Apps",
+      "sites": [
+        { "name": "YouTube", "url": "youtube.com" },
+        { "name": "MX Player", "url": "mxplayer.in" }
+      ]
+    }
+  ]
+}
