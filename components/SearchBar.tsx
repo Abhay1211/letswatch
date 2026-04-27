@@ -1,32 +1,23 @@
-type Props = {
-  search: string;
-  setSearch: (val: string) => void;
-  categories: string[];
-  activeCategory: string;
-  setActiveCategory: (val: string) => void;
-};
-
 export default function SearchBar({
   search,
   setSearch,
   categories,
   activeCategory,
   setActiveCategory,
-}: Props) {
+}: any) {
   return (
     <section className="max-w-5xl mx-auto mt-8 px-4">
-      {/* Input */}
+      {/* INPUT */}
       <input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search platforms..."
-        className="w-full bg-gray-900 border border-gray-700 rounded-full px-6 py-3 outline-none 
-        focus:border-gray-500 focus:ring-1 focus:ring-gray-500 transition"
+        className="w-full px-6 py-3 rounded-full bg-[#0f172a] border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
       />
 
-      {/* Categories */}
-      <div className="flex flex-wrap gap-3 mt-4">
-        {categories.map((cat) => (
+      {/* CATEGORIES */}
+      <div className="flex flex-wrap gap-3 mt-4 justify-center">
+        {categories.map((cat: string) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
