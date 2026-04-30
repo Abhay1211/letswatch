@@ -10,7 +10,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="flex justify-between items-center px-6 py-4 border-b border-gray-800">
+      <nav className="flex justify-between items-center px-6 py-4 border-b border-white/10 bg-white/5 backdrop-blur-md">
         <Link href="/" className="text-lg font-semibold">
           <span className="text-gray-400">L</span>etsWatch
         </Link> 
