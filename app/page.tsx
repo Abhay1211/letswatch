@@ -3,22 +3,7 @@
 import { useEffect, useState } from "react";
 import SearchBar from "@/components/SearchBar";
 import Link from "next/link";
-
-function Navbar() {
-  return (
-    <nav className="flex justify-between items-center px-6 py-4 border-b border-gray-800">
-      <h1 className="text-lg font-semibold">LetsWatch</h1>
-      <div className="flex gap-6">
-        <Link href="/" className="hover:text-gray-300">
-          Home
-        </Link>
-        <Link href="/about" className="hover:text-gray-300">
-          About
-        </Link>
-      </div>
-    </nav>
-  );
-}
+import Navbar from "@/components/Navbar";
 
 type Site = {
   name: string;
@@ -95,8 +80,10 @@ export default function Home() {
       <Navbar />
 
       <section className="text-center mt-10">
-        <h1 className="text-4xl font-bold">LetsWatch</h1>
-        <p className="text-gray-400">Your Watch Collection</p>
+        <h1 className="text-4xl font-bold">
+          <span className="text-gray-400">L</span>etsWatch
+        </h1>
+        <p className="text-gray-400">Your All in one place for ENTERTAINMENT</p>
       </section>
 
       <SearchBar
@@ -126,21 +113,25 @@ export default function Home() {
                 const isFav = favorites.includes(site.url);
 
                 return (
-                  <a key={site.url} href={link} target="_blank">
-                    <div className="relative bg-[#0b1220] p-4 rounded-md text-center border border-gray-700 hover:border-purple-500 transition-all duration-200 hover:shadow-[0_0_15px_rgba(168,85,247,0.35)]">
+                  <a key={site.url} href={link} target="_blank" className="block">
+                    <div className="group relative bg-[#0b1220] p-4 rounded-md text-center border border-gray-700 hover:border-purple-500 transition-all duration-200 hover:shadow-[0_0_15px_rgba(168,85,247,0.35)]">
+                      
                       <button
                         onClick={(e) => {
                           e.preventDefault();
                           toggleFavorite(site.url);
                         }}
-                        className="absolute -top-2 -right-2 text-yellow-400 text-lg"
+                        className={`absolute top-1 right-1 text-yellow-400 text-lg 
+                        transition-all duration-200 scale-75 
+                        ${isFav 
+                          ? "opacity-100 scale-100" 
+                          : "opacity-0 group-hover:opacity-100 group-hover:scale-100"
+                        }`}
                       >
                         {isFav ? "★" : "☆"}
                       </button>
 
-                      {/* ✅ LOGO SIZE UNCHANGED */}
                       <img src={logo} className="w-12 h-12 mx-auto" />
-
                       <p className="text-xs mt-2">{site.name}</p>
                     </div>
                   </a>
