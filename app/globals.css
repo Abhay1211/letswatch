@@ -1244,8 +1244,8 @@ body {
 
   padding: 24px 14px;
 
-  border-right: 1px solid var(--border);
-  background: var(--surface);
+  border-right: 0;
+  background: transparent;
 
   position: fixed;
   left: 0;
@@ -1361,9 +1361,11 @@ body {
   padding: 103px 48px 70px;
 }
 
-.category-section {
-  scroll-margin-top: 95px;
-  margin-bottom: 52px;
+.category-section,
+.category-container {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .category-header {
