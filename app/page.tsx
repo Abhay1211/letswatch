@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import SearchBar from "@/components/SearchBar";
-import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Copy, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import Sidebar from "@/components/Sidebar";
+import { useRegion } from "@/components/RegionProvider";
 
 type Site = {
   name: string;
   url: string;
+  logo?: string;
+  enabled?: boolean;
 };
 
 type Category = {
@@ -16,131 +19,429 @@ type Category = {
 };
 
 export default function Home() {
+  const { region } = useRegion();
+
   const [data, setData] = useState<Category[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [recentlyVisited, setRecentlyVisited] = useState<Site[]>([]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+
   useEffect(() => {
     const load = async () => {
-      const res = await fetch("/api/data");
-      const json = await res.json();
-      setData(json.categories || []);
+      try {
+        setLoading(true);
+        setError(false);
+        setData([]);
+
+        const res = await fetch(
+          `/api/data?region=${region.id}`,
+          {
+            cache: "no-store",
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch region data");
+        }
+
+        const json = await res.json();
+
+        if (!Array.isArray(json.categories)) {
+          throw new Error("Invalid region data");
+        }
+
+        setData(json.categories);
+      } catch (error) {
+        console.error("Failed to load region data:", error);
+        setData([]);
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
     };
+
     load();
-  }, []);
+  }, [region.id]);
+
+  useEffect(() => {
+    if (activeCategory === "All") {
+      return;
+    }
+
+    const element = document.getElementById(
+      `category-${activeCategory}`
+    );
+
+    if (!element) return;
+
+    const navbar = document.querySelector(
+      ".top-navbar"
+    ) as HTMLElement | null;
+
+    const navbarHeight = navbar?.offsetHeight ?? 75;
+
+    const targetPosition =
+      element.getBoundingClientRect().top +
+      window.scrollY -
+      navbarHeight -
+      20;
+
+    window.scrollTo({
+      top: targetPosition,
+      behavior: "smooth",
+    });
+  }, [activeCategory]);
 
   useEffect(() => {
     const stored = localStorage.getItem("favorites");
-    if (stored) setFavorites(JSON.parse(stored));
+
+    if (stored) {
+      try {
+        setFavorites(JSON.parse(stored));
+      } catch {
+        setFavorites([]);
+      }
+    }
   }, []);
 
-  const toggleFavorite = (url: string) => {
-    setFavorites((prev) => {
-      const updated = prev.includes(url)
-        ? prev.filter((f) => f !== url)
-        : [...prev, url];
+  useEffect(() => {
+    const stored = localStorage.getItem("recentlyVisited");
 
-      localStorage.setItem("favorites", JSON.stringify(updated));
+    if (stored) {
+      try {
+        setRecentlyVisited(JSON.parse(stored));
+      } catch {
+        setRecentlyVisited([]);
+      }
+    }
+  }, []);
+
+  const addRecentlyVisited = (site: Site) => {
+    setRecentlyVisited((prev) => {
+      const updated = [
+        site,
+        ...prev.filter((item) => item.url !== site.url),
+      ].slice(0, 8);
+
+      localStorage.setItem(
+        "recentlyVisited",
+        JSON.stringify(updated)
+      );
+
       return updated;
     });
   };
 
-  const favoriteSites = data
-    .flatMap((c) => c.sites)
-    .filter((s) => favorites.includes(s.url));
+  const toggleFavorite = (url: string) => {
+    setFavorites((prev) => {
+      const updated = prev.includes(url)
+        ? prev.filter((favorite) => favorite !== url)
+        : [...prev, url];
 
-  const categoriesList = [
-    "All",
-    "Favorites",
-    ...data.map((c) => c.name),
-  ];
+      localStorage.setItem(
+        "favorites",
+        JSON.stringify(updated)
+      );
 
-  const filteredData =
-    activeCategory === "All"
-      ? data
-      : activeCategory === "Favorites"
+      if (updated.length === 0 && activeCategory === "Favorites") {
+        setActiveCategory("All");
+      }
+
+      return updated;
+    });
+  };
+
+  const copyUrl = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+
+      setCopiedUrl(url);
+
+      setTimeout(() => {
+        setCopiedUrl(null);
+      }, 1500);
+    } catch (error) {
+      console.error("Failed to copy URL:", error);
+    }
+  };
+
+  const favoriteSites = useMemo(
+    () =>
+      data
+        .flatMap((category) => category.sites)
+        .filter((site) => favorites.includes(site.url)),
+    [data, favorites]
+  );
+
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        data.map((category) => [
+          category.name,
+          category.sites.length,
+        ])
+      ),
+    [data]
+  );
+
+  const hasFavorites = favoriteSites.length > 0;
+
+  const finalData = useMemo(() => {
+    const categories = hasFavorites
       ? [
-          {
-            name: "Favorites",
-            sites: favoriteSites,
-          },
-        ]
-      : data.filter((c) => c.name === activeCategory);
+        {
+          name: "Favorites",
+          sites: favoriteSites,
+        },
+        ...data,
+      ]
+      : data;
 
-  const finalData = filteredData.map((category) => ({
-    ...category,
-    sites: category.sites.filter((site) =>
-      site.name.toLowerCase().includes(search.toLowerCase())
-    ),
-  }));
+    const query = search.trim().toLowerCase();
+
+    return categories
+      .map((category) => ({
+        ...category,
+        sites: category.sites.filter((site) =>
+          site.name.toLowerCase().includes(query)
+        ),
+      }))
+      .filter((category) => category.sites.length > 0);
+  }, [data, favoriteSites, hasFavorites, search]);
 
   return (
-    <main className="min-h-screen text-white bg-black bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_60%)]">
-      <Navbar />
-
-      <section className="text-center mt-10">
-        <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-          <span className="text-gray-400">L</span>etsWatch
-        </h1>
-        <p className="text-gray-400">Your All in one place for ENTERTAINMENT</p>
-      </section>
-
-      <SearchBar
+    <main className="letswatch-app min-h-screen text-white">
+      <Navbar
         search={search}
         setSearch={setSearch}
-        categories={categoriesList}
-        activeCategory={activeCategory}
-        setActiveCategory={setActiveCategory}
+        data={data}
+        favorites={favorites}
       />
 
-      <section className="max-w-6xl mx-auto mt-10 px-4 pb-16 space-y-14">
-        {finalData.map((category) => (
-          <div
-            key={category.name}
-            className="bg-white/5 border border-white/5 shadow-[0_0_40px_rgba(255,255,255,0.03)] backdrop-blur-md rounded-xl p-6 mt-10"
-          >
-            <h2 className="text-center mb-6 text-gray-400 tracking-widest text-sm tracking-wider">
-              {category.name.toUpperCase()}
-            </h2>
+      <div className="letswatch-layout">
+        <Sidebar
+          categories={[
+            "All",
+            ...(hasFavorites ? ["Favorites"] : []),
+            ...data.map((category) => category.name),
+          ]}
+          counts={{
+            ...counts,
+            ...(hasFavorites
+              ? { Favorites: favoriteSites.length }
+              : {}),
+          }}
+          activeCategory={activeCategory}
+          setActiveCategory={setActiveCategory}
+        />
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-              {category.sites.map((site) => {
-                const logo = `https://www.google.com/s2/favicons?sz=128&domain=${site.url}`;
-                const link = site.url.startsWith("http")
-                  ? site.url
-                  : `https://${site.url}`;
-                const isFav = favorites.includes(site.url);
+        <section className="content-area">
+          {!loading && !error && recentlyVisited.length > 0 && (
+            <section className="recently-visited">
+              <div className="recently-visited-header">
+                <div className="recently-visited-title">
+                  <span>◷</span>
+                  <h2>Recently Visited</h2>
+                </div>
 
-                return (
-                  <a key={site.url} href={link} target="_blank" className="block">
-                    <div className="group relative bg-gradient-to-b from-white/10 to-transparent px-4 py-5 rounded-xl text-center border border-white/5 backdrop-blur-md hover:bg-white/10 hover:border-white/20 hover:shadow-[0_10px_30px_rgba(255,255,255,0.08)] hover:-translate-y-1 hover:scale-[1.02] transition-all duration-300">
-                      
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          toggleFavorite(site.url);
-                        }}
-                        className={`absolute top-1 right-1 text-white/70 hover:text-white text-lg 
-                        transition-all duration-200 scale-75 
-                        ${isFav 
-                          ? "opacity-100 scale-100" 
-                          : "opacity-0 group-hover:opacity-100 group-hover:scale-100"
-                        }`}
-                      >
-                        {isFav ? "★" : "☆"}
-                      </button>
+                <button
+                  type="button"
+                  className="recently-visited-clear"
+                  onClick={() => {
+                    setRecentlyVisited([]);
+                    localStorage.removeItem("recentlyVisited");
+                  }}
+                >
+                  × Clear
+                </button>
+              </div>
 
-                      <img src={logo} className="w-12 h-12 mx-auto" />
-                      <p className="text-xs mt-2">{site.name}</p>
-                    </div>
-                  </a>
-                );
-              })}
+              <div className="recently-visited-list">
+                {recentlyVisited.map((site) => {
+                  const link = site.url.startsWith("http")
+                    ? site.url
+                    : `https://${site.url}`;
+
+                  return (
+                    <a
+                      key={site.url}
+                      href={link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="recently-visited-item"
+                      onClick={() => addRecentlyVisited(site)}
+                    >
+                      <img
+                        src={
+                          site.logo ||
+                          `https://www.google.com/s2/favicons?sz=128&domain=${site.url}`
+                        }
+                        alt=""
+                      />
+
+                      <span>{site.name}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+          {loading && (
+            <div className="region-status">
+              <div className="region-spinner" />
+
+              <h2>
+                Loading {region.name}...
+              </h2>
+
+              <p>
+                Fetching the latest sites for your region.
+              </p>
             </div>
-          </div>
-        ))}
-      </section>
+          )}
+
+          {!loading && error && (
+            <div className="region-status">
+              <div className="region-status-icon">
+                ⚠️
+              </div>
+
+              <h2>
+                Couldn't load {region.name}
+              </h2>
+
+              <p>
+                We couldn't fetch the sites for this
+                region. Please try again.
+              </p>
+
+              <button
+                type="button"
+                className="region-retry-button"
+                onClick={() => {
+                  window.location.reload();
+                }}
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {!loading &&
+            !error &&
+            finalData.map((category) => (
+              <section
+                key={category.name}
+                id={`category-${category.name}`}
+                className="category-section"
+              >
+                <div className="category-header">
+                  <div>
+                    <h2>{category.name}</h2>
+
+                    <span>
+                      {category.sites.length}
+                    </span>
+                  </div>
+
+                  <p>
+                    {category.name === "Movies & Shows"
+                      ? "Streaming sites for movies and TV."
+                      : category.name === "Anime"
+                        ? "Anime streaming and aggregators."
+                        : `Sites and services for ${category.name.toLowerCase()}.`}
+                  </p>
+                </div>
+
+                <div className="sites-grid">
+                  {category.sites.map((site, index) => {
+                    const link =
+                      site.url.startsWith("http")
+                        ? site.url
+                        : `https://${site.url}`;
+
+                    const isFav =
+                      favorites.includes(site.url);
+
+                    return (
+                      <a
+                        key={`${site.url}-${category.name}-${index}`}
+                        href={link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="site-card"
+                        onClick={() => addRecentlyVisited(site)}
+                      >
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            toggleFavorite(site.url);
+                          }}
+                          className={`favorite-button ${isFav ? "is-favorite" : ""
+                            }`}
+                          aria-label={
+                            isFav
+                              ? `Remove ${site.name} from favorites`
+                              : `Add ${site.name} to favorites`
+                          }
+                        >
+                          {isFav ? "★" : "☆"}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="copy-button"
+                          onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            copyUrl(link);
+                          }}
+                          aria-label={`Copy ${site.name} URL`}
+                        >
+                          {copiedUrl === link ? (
+                            <Check size={14} />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                        </button>
+
+                        <div className="site-logo">
+                          <img
+                            src={
+                              site.logo ||
+                              `https://www.google.com/s2/favicons?sz=128&domain=${site.url}`
+                            }
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.src =
+                                `https://www.google.com/s2/favicons?sz=128&domain=${site.url}`;
+                            }}
+                          />
+                        </div>
+
+                        <div className="site-name">
+                          {site.name}
+                        </div>
+
+                        <div className="site-url">
+                          ↗ {site.url}
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+        </section>
+      </div>
     </main>
   );
 }
