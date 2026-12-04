@@ -23,6 +23,7 @@ export default function DMCAPage() {
         setSearch={setSearch}
         data={[]}
         favorites={[]}
+        searchEnabled={false}
       />
 
       {/* HERO */}
@@ -230,9 +231,12 @@ export default function DMCAPage() {
             Please send your complete DMCA takedown notice to:
           </p>
 
-          <span className="dmca-email-placeholder">
-            DMCA contact coming soon
-          </span>
+          <a
+            href="mailto:rawatakash82181@gmail.com"
+            className="dmca-email-placeholder dmca-email-link"
+          >
+            rawatakash82181@gmail.com
+          </a>
 
           <small>
             We will promptly investigate and take appropriate action in

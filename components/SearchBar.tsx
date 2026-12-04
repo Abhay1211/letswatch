@@ -1,10 +1,18 @@
+type SearchBarProps = {
+  search: string;
+  setSearch: (value: string) => void;
+  categories: string[];
+  activeCategory: string;
+  setActiveCategory: (category: string) => void;
+};
+
 export default function SearchBar({
   search,
   setSearch,
   categories,
   activeCategory,
   setActiveCategory,
-}: any) {
+}: SearchBarProps) {
   return (
     <section className="max-w-5xl mx-auto mt-8 px-4">
       {/* INPUT */}

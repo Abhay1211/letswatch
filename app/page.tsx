@@ -1,29 +1,48 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Copy, Check } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Search, Sparkles, Clock, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
+import SiteCard from "@/components/SiteCard";
+import HeroAtmosphere from "@/components/HeroAtmosphere";
 import { useRegion } from "@/components/RegionProvider";
-
-type Site = {
-  name: string;
-  url: string;
-  logo?: string;
-  enabled?: boolean;
-};
-
-type Category = {
-  name: string;
-  sites: Site[];
-};
+import type { Category, Site } from "@/types/directory";
+import { getExternalSiteUrl, getFaviconUrl } from "@/lib/url";
+import { getFeaturedSites, getRecentlyAddedSites } from "@/lib/discovery";
+import {
+  FAVORITES_KEY,
+  EMPTY_FAVORITES,
+  EMPTY_RECENT,
+  subscribeLocalStorage,
+  notifyStorageListeners,
+  getFavoritesSnapshot,
+  getRecentSnapshot,
+  addRecentlyVisitedSite,
+  clearRecentlyVisitedSites,
+} from "@/lib/storage";
 
 export default function Home() {
-  const { region } = useRegion();
+  const { region, isHydrated } = useRegion();
 
   const [data, setData] = useState<Category[]>([]);
-  const [favorites, setFavorites] = useState<string[]>([]);
-  const [recentlyVisited, setRecentlyVisited] = useState<Site[]>([]);
+  const favorites = useSyncExternalStore(
+    subscribeLocalStorage,
+    getFavoritesSnapshot,
+    () => EMPTY_FAVORITES
+  );
+  const recentlyVisited = useSyncExternalStore(
+    subscribeLocalStorage,
+    getRecentSnapshot,
+    () => EMPTY_RECENT
+  );
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
@@ -31,7 +50,30 @@ export default function Home() {
   const [error, setError] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollLockRef = useRef(false);
+  const scrollUnlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
   useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      if (scrollUnlockTimerRef.current) {
+        clearTimeout(scrollUnlockTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) {
+      return;
+    }
+
+    const controller = new AbortController();
+
     const load = async () => {
       try {
         setLoading(true);
@@ -39,9 +81,9 @@ export default function Home() {
         setData([]);
 
         const res = await fetch(
-          `/api/data?region=${region.id}`,
+          `/api/data?region=${encodeURIComponent(region.id)}`,
           {
-            cache: "no-store",
+            signal: controller.signal,
           }
         );
 
@@ -56,119 +98,93 @@ export default function Home() {
         }
 
         setData(json.categories);
-      } catch (error) {
-        console.error("Failed to load region data:", error);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+        console.error("Failed to load region data:", err);
         setData([]);
         setError(true);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     load();
-  }, [region.id]);
 
-  useEffect(() => {
-    if (activeCategory === "All") {
+    return () => {
+      controller.abort();
+    };
+  }, [region.id, isHydrated]);
+
+  const handleCategorySelect = useCallback((category: string) => {
+    setActiveCategory(category);
+
+    scrollLockRef.current = true;
+    if (scrollUnlockTimerRef.current) {
+      clearTimeout(scrollUnlockTimerRef.current);
+    }
+    scrollUnlockTimerRef.current = setTimeout(() => {
+      scrollLockRef.current = false;
+    }, 650);
+
+    if (category === "All") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
-    const element = document.getElementById(
-      `category-${activeCategory}`
-    );
+    const element = document.getElementById(`category-${category}`);
+    if (!element) {
+      return;
+    }
 
-    if (!element) return;
-
-    const navbar = document.querySelector(
-      ".top-navbar"
-    ) as HTMLElement | null;
-
-    const navbarHeight = navbar?.offsetHeight ?? 75;
-
+    const navbar = document.querySelector(".top-navbar") as HTMLElement | null;
+    const navbarHeight = navbar?.offsetHeight ?? 72;
     const targetPosition =
-      element.getBoundingClientRect().top +
-      window.scrollY -
-      navbarHeight -
-      20;
+      element.getBoundingClientRect().top + window.scrollY - navbarHeight - 20;
 
     window.scrollTo({
-      top: targetPosition,
+      top: Math.max(0, targetPosition),
       behavior: "smooth",
     });
-  }, [activeCategory]);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("favorites");
-
-    if (stored) {
-      try {
-        setFavorites(JSON.parse(stored));
-      } catch {
-        setFavorites([]);
-      }
-    }
   }, []);
 
-  useEffect(() => {
-    const stored = localStorage.getItem("recentlyVisited");
-
-    if (stored) {
-      try {
-        setRecentlyVisited(JSON.parse(stored));
-      } catch {
-        setRecentlyVisited([]);
-      }
-    }
+  const addRecentlyVisited = useCallback((site: Site) => {
+    addRecentlyVisitedSite(site);
   }, []);
-
-  const addRecentlyVisited = (site: Site) => {
-    setRecentlyVisited((prev) => {
-      const updated = [
-        site,
-        ...prev.filter((item) => item.url !== site.url),
-      ].slice(0, 8);
-
-      localStorage.setItem(
-        "recentlyVisited",
-        JSON.stringify(updated)
-      );
-
-      return updated;
-    });
-  };
 
   const toggleFavorite = (url: string) => {
-    setFavorites((prev) => {
-      const updated = prev.includes(url)
-        ? prev.filter((favorite) => favorite !== url)
-        : [...prev, url];
+    const current = getFavoritesSnapshot();
+    const updated = current.includes(url)
+      ? current.filter((favorite) => favorite !== url)
+      : [...current, url];
 
-      localStorage.setItem(
-        "favorites",
-        JSON.stringify(updated)
-      );
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(updated));
+    notifyStorageListeners();
 
-      if (updated.length === 0 && activeCategory === "Favorites") {
-        setActiveCategory("All");
-      }
-
-      return updated;
-    });
+    if (updated.length === 0 && activeCategory === "Favorites") {
+      setActiveCategory("All");
+    }
   };
 
-  const copyUrl = async (url: string) => {
+  const copyUrl = useCallback(async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
 
       setCopiedUrl(url);
 
-      setTimeout(() => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
         setCopiedUrl(null);
       }, 1500);
-    } catch (error) {
-      console.error("Failed to copy URL:", error);
+    } catch (err) {
+      console.error("Failed to copy URL:", err);
     }
-  };
+  }, []);
 
   const favoriteSites = useMemo(
     () =>
@@ -214,6 +230,72 @@ export default function Home() {
       .filter((category) => category.sites.length > 0);
   }, [data, favoriteSites, hasFavorites, search]);
 
+  const totalSitesCount = useMemo(
+    () => data.reduce((sum, category) => sum + category.sites.length, 0),
+    [data]
+  );
+
+  const featuredSites = useMemo(() => getFeaturedSites(data), [data]);
+  const recentlyAddedSites = useMemo(
+    () => getRecentlyAddedSites(data),
+    [data]
+  );
+  const isSearching = search.trim().length > 0;
+
+  useEffect(() => {
+    if (loading || error || finalData.length === 0) {
+      return;
+    }
+
+    const heroElement = document.getElementById("discovery-hero");
+    const sections = finalData
+      .map((category) => document.getElementById(`category-${category.name}`))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (!heroElement && sections.length === 0) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (scrollLockRef.current) {
+          return;
+        }
+
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
+          );
+
+        if (visible.length > 0) {
+          const targetId = visible[0].target.id;
+          if (targetId === "discovery-hero") {
+            setActiveCategory("All");
+          } else {
+            setActiveCategory(targetId.replace(/^category-/, ""));
+          }
+        }
+      },
+      {
+        rootMargin: "-90px 0px -65% 0px",
+        threshold: 0,
+      }
+    );
+
+    if (heroElement) {
+      observer.observe(heroElement);
+    }
+
+    for (const section of sections) {
+      observer.observe(section);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [loading, error, finalData]);
+
   return (
     <main className="letswatch-app min-h-screen text-white">
       <Navbar
@@ -231,18 +313,78 @@ export default function Home() {
             ...data.map((category) => category.name),
           ]}
           counts={{
+            All: totalSitesCount,
             ...counts,
             ...(hasFavorites
               ? { Favorites: favoriteSites.length }
               : {}),
           }}
           activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
+          setActiveCategory={handleCategorySelect}
         />
 
         <section className="content-area">
-          {!loading && !error && recentlyVisited.length > 0 && (
-            <section className="recently-visited">
+          {/* DISCOVERY HERO */}
+          <header id="discovery-hero" className="discovery-hero">
+            <HeroAtmosphere />
+            <div className="discovery-hero-top">
+              <div className="discovery-hero-copy">
+                <p className="discovery-eyebrow">
+                  LET&apos;SWATCH · DISCOVER. EXPLORE. WATCH.
+                </p>
+                <h1>Your next destination starts here.</h1>
+                <p className="discovery-subtitle">
+                  Discover streaming platforms, anime sites, manga libraries,
+                  live TV and more across curated regional directories.
+                </p>
+              </div>
+
+              <div className="discovery-stats" aria-label="Directory statistics">
+                <div className="discovery-stat">
+                  <span className="discovery-stat-value">
+                    {loading ? "—" : error ? "0" : totalSitesCount}
+                  </span>
+                  <span className="discovery-stat-label">Websites</span>
+                </div>
+                <div className="discovery-stat">
+                  <span className="discovery-stat-value">
+                    {loading ? "—" : error ? "0" : data.length}
+                  </span>
+                  <span className="discovery-stat-label">Categories</span>
+                </div>
+                <div className="discovery-stat">
+                  <span className="discovery-stat-value">{region.name}</span>
+                  <span className="discovery-stat-label">Region</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="discovery-search-row">
+              <div className="discovery-search-input">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={`Filter ${region.name} sites by name...`}
+                  aria-label="Filter websites in the directory"
+                />
+                {isSearching && (
+                  <button
+                    type="button"
+                    className="discovery-search-clear"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search filter"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {!loading && !error && !isSearching && recentlyVisited.length > 0 && (
+            <section className="recently-visited" aria-label="Recently visited websites">
               <div className="recently-visited-header">
                 <div className="recently-visited-title">
                   <span>◷</span>
@@ -252,10 +394,7 @@ export default function Home() {
                 <button
                   type="button"
                   className="recently-visited-clear"
-                  onClick={() => {
-                    setRecentlyVisited([]);
-                    localStorage.removeItem("recentlyVisited");
-                  }}
+                  onClick={clearRecentlyVisitedSites}
                 >
                   × Clear
                 </button>
@@ -263,9 +402,7 @@ export default function Home() {
 
               <div className="recently-visited-list">
                 {recentlyVisited.map((site) => {
-                  const link = site.url.startsWith("http")
-                    ? site.url
-                    : `https://${site.url}`;
+                  const link = getExternalSiteUrl(site.url);
 
                   return (
                     <a
@@ -277,15 +414,90 @@ export default function Home() {
                       onClick={() => addRecentlyVisited(site)}
                     >
                       <img
-                        src={
-                          site.logo ||
-                          `https://www.google.com/s2/favicons?sz=128&domain=${site.url}`
-                        }
+                        src={site.logo || getFaviconUrl(site.url)}
                         alt=""
+                        width={20}
+                        height={20}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
                       />
 
                       <span>{site.name}</span>
                     </a>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {!loading && !error && !isSearching && featuredSites.length > 0 && (
+            <section
+              className="discovery-section featured-section"
+              aria-label="Featured websites"
+            >
+              <div className="category-header">
+                <div>
+                  <h2>Featured</h2>
+                  <span className="discovery-badge">
+                    <Sparkles size={12} aria-hidden="true" />
+                    Curated
+                  </span>
+                </div>
+                <p>Notable platforms available in {region.name}.</p>
+              </div>
+
+              <div className="featured-grid">
+                {featuredSites.map((site) => {
+                  const link = getExternalSiteUrl(site.url);
+
+                  return (
+                    <SiteCard
+                      key={`featured-${site.url}`}
+                      site={site}
+                      isFavorite={favorites.includes(site.url)}
+                      isCopied={copiedUrl === link}
+                      onToggleFavorite={toggleFavorite}
+                      onCopyUrl={copyUrl}
+                      onVisit={addRecentlyVisited}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {!loading && !error && !isSearching && recentlyAddedSites.length > 0 && (
+            <section
+              className="discovery-section recently-added-section"
+              aria-label="Recently added websites"
+            >
+              <div className="category-header">
+                <div>
+                  <h2>Recently Added</h2>
+                  <span className="discovery-badge">
+                    <Clock size={12} aria-hidden="true" />
+                    {recentlyAddedSites.length}
+                  </span>
+                </div>
+                <p>Latest verified additions in {region.name}.</p>
+              </div>
+
+              <div className="featured-grid">
+                {recentlyAddedSites.map((site) => {
+                  const link = getExternalSiteUrl(site.url);
+
+                  return (
+                    <SiteCard
+                      key={`recent-add-${site.url}`}
+                      site={site}
+                      isFavorite={favorites.includes(site.url)}
+                      isCopied={copiedUrl === link}
+                      onToggleFavorite={toggleFavorite}
+                      onCopyUrl={copyUrl}
+                      onVisit={addRecentlyVisited}
+                    />
                   );
                 })}
               </div>
@@ -312,11 +524,11 @@ export default function Home() {
               </div>
 
               <h2>
-                Couldn't load {region.name}
+                Couldn&apos;t load {region.name}
               </h2>
 
               <p>
-                We couldn't fetch the sites for this
+                We couldn&apos;t fetch the sites for this
                 region. Please try again.
               </p>
 
@@ -328,6 +540,22 @@ export default function Home() {
                 }}
               >
                 Try Again
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && isSearching && finalData.length === 0 && (
+            <div className="directory-empty-state">
+              <h2>No matching websites</h2>
+              <p>
+                No sites in {region.name} matched &ldquo;{search.trim()}&rdquo;.
+              </p>
+              <button
+                type="button"
+                className="region-retry-button"
+                onClick={() => setSearch("")}
+              >
+                Clear search
               </button>
             </div>
           )}
@@ -360,81 +588,18 @@ export default function Home() {
 
                 <div className="sites-grid">
                   {category.sites.map((site, index) => {
-                    const link =
-                      site.url.startsWith("http")
-                        ? site.url
-                        : `https://${site.url}`;
-
-                    const isFav =
-                      favorites.includes(site.url);
+                    const link = getExternalSiteUrl(site.url);
 
                     return (
-                      <a
+                      <SiteCard
                         key={`${site.url}-${category.name}-${index}`}
-                        href={link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="site-card"
-                        onClick={() => addRecentlyVisited(site)}
-                      >
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            toggleFavorite(site.url);
-                          }}
-                          className={`favorite-button ${isFav ? "is-favorite" : ""
-                            }`}
-                          aria-label={
-                            isFav
-                              ? `Remove ${site.name} from favorites`
-                              : `Add ${site.name} to favorites`
-                          }
-                        >
-                          {isFav ? "★" : "☆"}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="copy-button"
-                          onClick={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            copyUrl(link);
-                          }}
-                          aria-label={`Copy ${site.name} URL`}
-                        >
-                          {copiedUrl === link ? (
-                            <Check size={14} />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
-
-                        <div className="site-logo">
-                          <img
-                            src={
-                              site.logo ||
-                              `https://www.google.com/s2/favicons?sz=128&domain=${site.url}`
-                            }
-                            alt=""
-                            loading="lazy"
-                            onError={(event) => {
-                              event.currentTarget.src =
-                                `https://www.google.com/s2/favicons?sz=128&domain=${site.url}`;
-                            }}
-                          />
-                        </div>
-
-                        <div className="site-name">
-                          {site.name}
-                        </div>
-
-                        <div className="site-url">
-                          ↗ {site.url}
-                        </div>
-                      </a>
+                        site={site}
+                        isFavorite={favorites.includes(site.url)}
+                        isCopied={copiedUrl === link}
+                        onToggleFavorite={toggleFavorite}
+                        onCopyUrl={copyUrl}
+                        onVisit={addRecentlyVisited}
+                      />
                     );
                   })}
                 </div>

@@ -3,16 +3,12 @@
 import {
   createContext,
   useContext,
-  useEffect,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
+import type { Region } from "@/types/directory";
 
-export type Region = {
-  id: string;
-  name: string;
-  flag: string;
-};
+export type { Region };
 
 export const REGIONS: Region[] = [
   {
@@ -91,7 +87,7 @@ export const REGIONS: Region[] = [
     flag: "🇪🇬",
   },
   {
-    id: "kurdistan",
+    id: "ku",
     name: "Kurdistan",
     flag: "☀️",
   },
@@ -100,6 +96,7 @@ export const REGIONS: Region[] = [
 type RegionContextValue = {
   region: Region;
   setRegion: (regionId: string) => void;
+  isHydrated: boolean;
 };
 
 const RegionContext = createContext<RegionContextValue | null>(null);
@@ -107,44 +104,83 @@ const RegionContext = createContext<RegionContextValue | null>(null);
 const STORAGE_KEY = "letswatch-region";
 const DEFAULT_REGION = REGIONS[0];
 
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function subscribeRegion(callback: () => void) {
+  listeners.add(callback);
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) {
+      callback();
+    }
+  };
+
+  window.addEventListener("storage", handleStorage);
+
+  return () => {
+    listeners.delete(callback);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getRegionIdSnapshot(): string {
+  const savedId = localStorage.getItem(STORAGE_KEY);
+  if (!savedId) {
+    return DEFAULT_REGION.id;
+  }
+
+  const normalizedId = savedId === "kurdistan" ? "ku" : savedId;
+  const matched = REGIONS.find((item) => item.id === normalizedId);
+  return matched ? matched.id : DEFAULT_REGION.id;
+}
+
+function getServerRegionIdSnapshot(): string {
+  return DEFAULT_REGION.id;
+}
+
+function subscribeHydrated() {
+  return () => {};
+}
+
 export function RegionProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [region, setRegionState] =
-    useState<Region>(DEFAULT_REGION);
+  const regionId = useSyncExternalStore(
+    subscribeRegion,
+    getRegionIdSnapshot,
+    getServerRegionIdSnapshot
+  );
 
-  useEffect(() => {
-    const savedId = localStorage.getItem(STORAGE_KEY);
+  const isHydrated = useSyncExternalStore(
+    subscribeHydrated,
+    () => true,
+    () => false
+  );
 
-    if (!savedId) {
-      return;
-    }
+  const region =
+    REGIONS.find((item) => item.id === regionId) ?? DEFAULT_REGION;
 
-    const savedRegion = REGIONS.find(
-      (item) => item.id === savedId,
-    );
-
-    if (savedRegion) {
-      setRegionState(savedRegion);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, region.id);
-  }, [region]);
-
-  const setRegion = (regionId: string) => {
+  const setRegion = (nextRegionId: string) => {
+    const normalizedId =
+      nextRegionId === "kurdistan" ? "ku" : nextRegionId;
     const nextRegion = REGIONS.find(
-      (item) => item.id === regionId,
+      (item) => item.id === normalizedId
     );
 
     if (!nextRegion) {
       return;
     }
 
-    setRegionState(nextRegion);
+    localStorage.setItem(STORAGE_KEY, nextRegion.id);
+    notifyListeners();
   };
 
   return (
@@ -152,6 +188,7 @@ export function RegionProvider({
       value={{
         region,
         setRegion,
+        isHydrated,
       }}
     >
       {children}
@@ -164,7 +201,7 @@ export function useRegion() {
 
   if (!context) {
     throw new Error(
-      "useRegion must be used inside RegionProvider",
+      "useRegion must be used inside RegionProvider"
     );
   }
 

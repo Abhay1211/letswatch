@@ -14,6 +14,7 @@ export default function AboutPage() {
         setSearch={setSearch}
         data={[]}
         favorites={[]}
+        searchEnabled={false}
       />
 
       <div className="about-page">
