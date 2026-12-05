@@ -9,23 +9,24 @@ import {
   CreditCard,
   Smartphone,
   Compass,
-  LayoutGrid,
 } from "lucide-react";
 
 type SidebarProps = {
   categories: string[];
   counts: Record<string, number>;
-  activeCategory: string;
-  setActiveCategory: (category: string) => void;
+  hasFavorites: boolean;
+  favoritesCount: number;
+  activeSection: string;
+  onSelectSection: (sectionKey: string) => void;
 };
 
 const categoryIcons: Record<string, typeof Film> = {
-  All: LayoutGrid,
   Favorites: Star,
   "Movies & Shows": Film,
   Anime: Tv,
   Manga: BookOpen,
   "Live TV & Sports": Radio,
+  "Paid Services": CreditCard,
   Paid: CreditCard,
   Apps: Smartphone,
 };
@@ -33,30 +34,50 @@ const categoryIcons: Record<string, typeof Film> = {
 export default function Sidebar({
   categories,
   counts,
-  activeCategory,
-  setActiveCategory,
+  hasFavorites,
+  favoritesCount,
+  activeSection,
+  onSelectSection,
 }: SidebarProps) {
   return (
     <aside className="sidebar" aria-label="Category navigation">
-      <div className="sidebar-section">
-        <p className="sidebar-heading">CATEGORIES</p>
+      <p className="sidebar-heading">Categories</p>
+
+      <div className="sidebar-list">
+        {hasFavorites && (
+          <button
+            type="button"
+            onClick={() => onSelectSection("Favorites")}
+            className={`sidebar-item ${
+              activeSection === "Favorites" ? "active" : ""
+            }`}
+            aria-current={activeSection === "Favorites" ? "true" : undefined}
+          >
+            <Star
+              size={15}
+              fill="currentColor"
+              className="sidebar-fav-icon"
+              aria-hidden="true"
+            />
+            <span className="sidebar-label">Favorites</span>
+            <span className="sidebar-count">{favoritesCount}</span>
+          </button>
+        )}
 
         {categories.map((category) => {
           const Icon = categoryIcons[category] ?? Compass;
-          const isActive = activeCategory === category;
+          const isActive = activeSection === category;
 
           return (
             <button
               key={category}
               type="button"
-              onClick={() => setActiveCategory(category)}
+              onClick={() => onSelectSection(category)}
               className={`sidebar-item ${isActive ? "active" : ""}`}
               aria-current={isActive ? "true" : undefined}
             >
-              <Icon size={16} aria-hidden="true" />
-
-              <span>{category}</span>
-
+              <Icon size={15} aria-hidden="true" />
+              <span className="sidebar-label">{category}</span>
               <span className="sidebar-count">{counts[category] ?? 0}</span>
             </button>
           );
