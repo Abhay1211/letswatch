@@ -1,0 +1,41 @@
+name: Automated Link Checker
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: letswatch-link-checker
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run link checker
+        run: node scripts/check-links.mjs
+
+      - name: Commit and push verified changes
+        run: |
+          if [ -n "$(git status --porcelain -- data/regions .github/link-check-state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- data/regions .github/link-check-state.json
+            git commit -m "bot: auto-update broken links"
+            git push
+          else
+            echo "No directory or state changes to commit."
+          fi

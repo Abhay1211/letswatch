@@ -1,4 +1,4 @@
-import type { Category, Site } from "@/types/directory";
+import type { Category, Site, SiteStatus } from "@/types/directory";
 import brData from "@/data/regions/br.json";
 import deData from "@/data/regions/de.json";
 import egData from "@/data/regions/eg.json";
@@ -66,6 +66,7 @@ type RawSite = {
   enabled?: unknown;
   featured?: unknown;
   addedAt?: unknown;
+  status?: unknown;
 };
 
 type RawCategory = {
@@ -154,7 +155,14 @@ function normalizeLogoUrl(rawLogo: unknown): string | undefined {
   }
 }
 
-function parseSite(rawSite: unknown): Site | null {
+export function parseSiteStatus(rawStatus: unknown): SiteStatus | undefined {
+  if (rawStatus === "trusted" || rawStatus === "new" || rawStatus === "down") {
+    return rawStatus;
+  }
+  return undefined;
+}
+
+export function parseSite(rawSite: unknown): Site | null {
   if (!isRecord(rawSite)) {
     return null;
   }
@@ -189,6 +197,11 @@ function parseSite(rawSite: unknown): Site | null {
 
   if (typeof candidate.addedAt === "string" && candidate.addedAt.trim()) {
     site.addedAt = candidate.addedAt.trim();
+  }
+
+  const safeStatus = parseSiteStatus(candidate.status);
+  if (safeStatus) {
+    site.status = safeStatus;
   }
 
   return site;
