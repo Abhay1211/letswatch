@@ -47,6 +47,14 @@
       "name": "Anime",
       "sites": [
         {
+          "name": "AnimeVerse",
+          "url": "https://animeverse-byzera.vercel.app",
+          "logo": "https://animeverse-byzera.vercel.app/favicon.ico",
+          "enabled": true,
+          "featured": true,
+          "status": "trusted"
+        },
+        {
           "name": "Oglądaj Anime",
           "url": "https://ogladajanime.pl",
           "logo": "./logo/anime/ogladajanime.png",

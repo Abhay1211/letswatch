@@ -23,6 +23,14 @@
       "name": "Anime",
       "sites": [
         {
+          "name": "AnimeVerse",
+          "url": "https://animeverse-byzera.vercel.app",
+          "logo": "https://animeverse-byzera.vercel.app/favicon.ico",
+          "enabled": true,
+          "featured": true,
+          "status": "trusted"
+        },
+        {
           "name": "meusanimes",
           "url": "https://meusanimes.blog/",
           "enabled": true,

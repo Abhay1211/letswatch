@@ -22,6 +22,7 @@ import {
   Globe,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import AnimeVerseBanner from "@/components/AnimeVerseBanner";
 import Sidebar from "@/components/Sidebar";
 import SiteCard from "@/components/SiteCard";
 import WavyBackground from "@/components/WavyBackground";
@@ -284,6 +285,8 @@ export default function Home() {
       />
 
       <main className="page-main">
+        <AnimeVerseBanner />
+
         {/* HERO */}
         <section className="hero-card" aria-label="Introduction">
           <WavyBackground

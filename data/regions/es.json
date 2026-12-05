@@ -49,6 +49,14 @@
       "name": "Anime",
       "sites": [
         {
+          "name": "AnimeVerse",
+          "url": "https://animeverse-byzera.vercel.app",
+          "logo": "https://animeverse-byzera.vercel.app/favicon.ico",
+          "enabled": true,
+          "featured": true,
+          "status": "trusted"
+        },
+        {
           "name": "animeav",
           "url": "https://animeav1.com",
           "logo": "./logo/anime/animeav.svg",

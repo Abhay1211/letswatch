@@ -87,6 +87,14 @@
       "name": "Anime",
       "sites": [
         {
+          "name": "AnimeVerse",
+          "url": "https://animeverse-byzera.vercel.app",
+          "logo": "https://animeverse-byzera.vercel.app/favicon.ico",
+          "enabled": true,
+          "featured": true,
+          "status": "trusted"
+        },
+        {
           "name": "Aniworld",
           "url": "https://aniworld.to/",
           "enabled": true,

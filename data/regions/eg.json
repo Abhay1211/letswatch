@@ -94,6 +94,14 @@
       "name": "Anime",
       "sites": [
         {
+          "name": "AnimeVerse",
+          "url": "https://animeverse-byzera.vercel.app",
+          "logo": "https://animeverse-byzera.vercel.app/favicon.ico",
+          "enabled": true,
+          "featured": true,
+          "status": "trusted"
+        },
+        {
           "name": "arabic-toons",
           "url": "https://www.arabic-toons.com/",
           "logo": "./logo/anime/arabic-toons.png",
