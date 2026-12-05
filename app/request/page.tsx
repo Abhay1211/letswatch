@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import {
-  Info,
   AlertCircle,
   Copy,
   Check,
@@ -12,120 +11,180 @@ import {
   FileText,
   CheckCircle2,
   XCircle,
+  MapPin,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { REGIONS, useRegion } from "@/components/RegionProvider";
+import {
+  isValidRequestCategory,
+  normalizeSubmittedUrl,
+  REQUEST_CATEGORIES,
+  REQUEST_LIMITS,
+  sanitizeRequestName,
+  sanitizeRequestNotes,
+  type RequestFieldErrors,
+} from "@/lib/request-validation";
 
-type FormErrors = {
-  name?: string;
-  url?: string;
-  category?: string;
-};
-
-type ValidatedPreview = {
+type SubmittedRequest = {
+  id?: string;
   name: string;
   url: string;
   category: string;
+  region: string;
   notes: string;
 };
 
-const CATEGORIES = [
-  "Movies & Shows",
-  "Anime",
-  "Manga",
-  "Live TV & Sports",
-  "Paid",
-  "Apps",
-  "Other",
-] as const;
-
-function validateHttpUrl(rawUrl: string): string | null {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) {
-    return "Website URL is required.";
-  }
-
-  let parsed: URL;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
-    return "Enter a valid URL starting with http:// or https://.";
-  }
-
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    return "Only http:// and https:// URLs are allowed.";
-  }
-
-  if (!parsed.hostname || !parsed.hostname.includes(".")) {
-    return "Enter a valid domain name (for example, https://example.com).";
-  }
-
-  return null;
-}
-
 export default function RequestPage() {
+  const { region: activeRegion, isHydrated } = useRegion();
+
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
-  const [category, setCategory] = useState<string>(CATEGORIES[0]);
+  const [category, setCategory] = useState<string>(REQUEST_CATEGORIES[0]);
+  const [regionOverride, setRegionOverride] = useState<string | null>(null);
+  const selectedRegion =
+    regionOverride ?? (isHydrated ? activeRegion.id : "us");
   const [notes, setNotes] = useState("");
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [preview, setPreview] = useState<ValidatedPreview | null>(null);
-  const [copiedPreview, setCopiedPreview] = useState(false);
+  const [websiteConfirm, setWebsiteConfirm] = useState("");
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [errors, setErrors] = useState<RequestFieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitError(null);
 
-    const nextErrors: FormErrors = {};
-    const trimmedName = name.trim();
-    const trimmedUrl = url.trim();
+    const nextErrors: RequestFieldErrors = {};
+    const trimmedName = sanitizeRequestName(name);
+    const trimmedNotes = sanitizeRequestNotes(notes);
 
-    if (trimmedName.length < 2) {
-      nextErrors.name = "Website name must be at least 2 characters.";
+    if (
+      trimmedName.length < REQUEST_LIMITS.NAME_MIN ||
+      trimmedName.length > REQUEST_LIMITS.NAME_MAX
+    ) {
+      nextErrors.name = `Website name must be between ${REQUEST_LIMITS.NAME_MIN} and ${REQUEST_LIMITS.NAME_MAX} characters.`;
     }
 
-    const urlError = validateHttpUrl(trimmedUrl);
-    if (urlError) {
-      nextErrors.url = urlError;
+    const urlResult = normalizeSubmittedUrl(url);
+    if (!urlResult.ok) {
+      nextErrors.url = urlResult.error;
     }
 
-    if (!CATEGORIES.includes(category as (typeof CATEGORIES)[number])) {
+    if (!isValidRequestCategory(category)) {
       nextErrors.category = "Please select a valid category.";
     }
 
-    setErrors(nextErrors);
+    if (!REGIONS.some((item) => item.id === selectedRegion)) {
+      nextErrors.region = "Please select a valid region.";
+    }
 
-    if (Object.keys(nextErrors).length > 0) {
-      setPreview(null);
+    if (trimmedNotes.length > REQUEST_LIMITS.NOTES_MAX) {
+      nextErrors.notes = `Notes must be ${REQUEST_LIMITS.NOTES_MAX} characters or fewer.`;
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0 || !urlResult.ok) {
+      setSubmitted(null);
       return;
     }
 
-    setPreview({
-      name: trimmedName,
-      url: trimmedUrl,
-      category,
-      notes: notes.trim(),
-    });
-    setCopiedPreview(false);
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          url: urlResult.url,
+          category,
+          region: selectedRegion,
+          notes: trimmedNotes,
+          websiteConfirm,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        fieldErrors?: RequestFieldErrors;
+        request?: {
+          id?: string;
+          name?: string;
+          url?: string;
+          category?: string;
+          region?: string;
+        };
+      } | null;
+
+      if (!response.ok) {
+        if (payload?.fieldErrors) {
+          setErrors(payload.fieldErrors);
+        }
+        setSubmitError(
+          payload?.error ||
+            "Unable to submit your request right now. Please try again."
+        );
+        setSubmitted(null);
+        return;
+      }
+
+      setSubmitted({
+        id: payload?.request?.id,
+        name: payload?.request?.name ?? trimmedName,
+        url: payload?.request?.url ?? urlResult.url,
+        category: payload?.request?.category ?? category,
+        region: payload?.request?.region ?? selectedRegion,
+        notes: trimmedNotes,
+      });
+      setCopiedSummary(false);
+      setName("");
+      setUrl("");
+      setNotes("");
+      setWebsiteConfirm("");
+      setErrors({});
+    } catch {
+      setSubmitError(
+        "Network error while submitting your request. Please try again."
+      );
+      setSubmitted(null);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleCopyPreview = async () => {
-    if (!preview) return;
+  const handleCopySummary = async () => {
+    if (!submitted) return;
+    const regionLabel =
+      REGIONS.find((item) => item.id === submitted.region)?.name ??
+      submitted.region.toUpperCase();
+
     const summary = [
-      `Website Name: ${preview.name}`,
-      `Website URL: ${preview.url}`,
-      `Category: ${preview.category}`,
-      preview.notes ? `Notes: ${preview.notes}` : null,
+      `Website Name: ${submitted.name}`,
+      `Website URL: ${submitted.url}`,
+      `Category: ${submitted.category}`,
+      `Region: ${regionLabel}`,
+      submitted.notes ? `Notes: ${submitted.notes}` : null,
     ]
       .filter(Boolean)
       .join("\n");
 
     try {
       await navigator.clipboard.writeText(summary);
-      setCopiedPreview(true);
+      setCopiedSummary(true);
     } catch {
-      setCopiedPreview(false);
+      setCopiedSummary(false);
     }
   };
+
+  const submittedRegionName = submitted
+    ? (REGIONS.find((item) => item.id === submitted.region)?.name ??
+      submitted.region.toUpperCase())
+    : "";
 
   return (
     <>
@@ -137,23 +196,11 @@ export default function RequestPage() {
           <h1>Request a Website</h1>
           <p className="subpage-subtitle">
             Suggest a streaming platform, anime site, manga library, or live TV
-            service for future inclusion in LetsWatch.
+            service for review and inclusion in LetsWatch.
           </p>
         </section>
 
         <section className="subpage-section request-stack">
-          <div className="card request-notice" role="status">
-            <Info size={18} aria-hidden="true" />
-            <div>
-              <strong>Automated submission is not yet connected.</strong>
-              <p>
-                This form validates your suggestion locally, but no backend
-                submission endpoint is currently configured. Validated details
-                are not saved or transmitted to a server.
-              </p>
-            </div>
-          </div>
-
           <div className="guidelines-grid">
             <div className="card guideline-card guideline-do">
               <h3>
@@ -163,7 +210,7 @@ export default function RequestPage() {
               <ul>
                 <li>Active streaming, anime, manga, or live TV sites</li>
                 <li>Valid HTTPS URLs with working playback</li>
-                <li>Clear category and region context</li>
+                <li>Clear category and region selection</li>
               </ul>
             </div>
 
@@ -186,6 +233,41 @@ export default function RequestPage() {
             noValidate
             aria-label="Website request form"
           >
+            {submitError && (
+              <div
+                className="form-error-box"
+                role="alert"
+                style={{ marginBottom: "16px", padding: "12px 14px" }}
+              >
+                <AlertCircle size={16} aria-hidden="true" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: "-9999px",
+                width: "1px",
+                height: "1px",
+                overflow: "hidden",
+              }}
+            >
+              <label htmlFor="request-website-confirm">
+                Leave this field empty
+              </label>
+              <input
+                id="request-website-confirm"
+                name="websiteConfirm"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={websiteConfirm}
+                onChange={(event) => setWebsiteConfirm(event.target.value)}
+              />
+            </div>
+
             <div className="request-field">
               <label htmlFor="request-name">
                 <Globe size={15} className="field-icon" aria-hidden="true" />
@@ -198,6 +280,7 @@ export default function RequestPage() {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="e.g. ExampleStream"
+                maxLength={REQUEST_LIMITS.NAME_MAX}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "request-name-error" : undefined}
                 required
@@ -222,6 +305,7 @@ export default function RequestPage() {
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
                 placeholder="https://example.com"
+                maxLength={REQUEST_LIMITS.URL_MAX}
                 aria-invalid={Boolean(errors.url)}
                 aria-describedby={errors.url ? "request-url-error" : undefined}
                 required
@@ -249,7 +333,7 @@ export default function RequestPage() {
                   errors.category ? "request-category-error" : undefined
                 }
               >
-                {CATEGORIES.map((item) => (
+                {REQUEST_CATEGORIES.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -268,9 +352,44 @@ export default function RequestPage() {
             </div>
 
             <div className="request-field">
+              <label htmlFor="request-region">
+                <MapPin size={15} className="field-icon" aria-hidden="true" />
+                <span>Region</span>
+              </label>
+              <select
+                id="request-region"
+                className="card form-input"
+                value={selectedRegion}
+                onChange={(event) => {
+                  setRegionOverride(event.target.value);
+                }}
+                aria-invalid={Boolean(errors.region)}
+                aria-describedby={
+                  errors.region ? "request-region-error" : undefined
+                }
+              >
+                {REGIONS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.flag} {item.name}
+                  </option>
+                ))}
+              </select>
+              {errors.region && (
+                <p
+                  id="request-region-error"
+                  className="form-error-box"
+                  role="alert"
+                >
+                  <AlertCircle size={14} aria-hidden="true" />
+                  <span>{errors.region}</span>
+                </p>
+              )}
+            </div>
+
+            <div className="request-field">
               <label htmlFor="request-notes">
                 <FileText size={15} className="field-icon" aria-hidden="true" />
-                <span>Region or Notes (optional)</span>
+                <span>Notes (optional)</span>
               </label>
               <textarea
                 id="request-notes"
@@ -278,58 +397,81 @@ export default function RequestPage() {
                 className="card form-input"
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
-                placeholder="Optional: supported regions, language, or notes."
+                maxLength={REQUEST_LIMITS.NOTES_MAX}
+                placeholder="Optional: language support, content focus, or additional context."
+                aria-invalid={Boolean(errors.notes)}
+                aria-describedby={
+                  errors.notes ? "request-notes-error" : undefined
+                }
               />
+              {errors.notes && (
+                <p
+                  id="request-notes-error"
+                  className="form-error-box"
+                  role="alert"
+                >
+                  <AlertCircle size={14} aria-hidden="true" />
+                  <span>{errors.notes}</span>
+                </p>
+              )}
             </div>
 
             <div className="request-actions">
-              <button type="submit" className="form-submit-btn">
-                Validate Request
+              <button
+                type="submit"
+                className="form-submit-btn"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Submitting..." : "Submit Request"}
               </button>
             </div>
           </form>
 
-          {preview && (
+          {submitted && (
             <div
               className="card request-preview"
               role="region"
-              aria-label="Validated request preview"
+              aria-label="Submitted request confirmation"
             >
               <div className="request-preview-header">
                 <div>
-                  <h2>Request Format Validated (Not Submitted)</h2>
+                  <h2>Request Submitted for Review</h2>
                   <p>
-                    No backend endpoint is connected, so this entry was not
-                    sent. You can copy the formatted details below.
+                    Thank you! Your suggestion has been queued with status{" "}
+                    <strong>pending</strong> for moderator review.
                   </p>
                 </div>
                 <button
                   type="button"
                   className="pill request-copy-btn"
-                  onClick={handleCopyPreview}
+                  onClick={handleCopySummary}
                 >
-                  {copiedPreview ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copiedPreview ? "Copied" : "Copy details"}</span>
+                  {copiedSummary ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedSummary ? "Copied" : "Copy details"}</span>
                 </button>
               </div>
 
               <dl className="request-preview-list">
                 <div>
                   <dt>Website Name</dt>
-                  <dd>{preview.name}</dd>
+                  <dd>{submitted.name}</dd>
                 </div>
                 <div>
                   <dt>Website URL</dt>
-                  <dd>{preview.url}</dd>
+                  <dd>{submitted.url}</dd>
                 </div>
                 <div>
                   <dt>Category</dt>
-                  <dd>{preview.category}</dd>
+                  <dd>{submitted.category}</dd>
                 </div>
-                {preview.notes && (
+                <div>
+                  <dt>Region</dt>
+                  <dd>{submittedRegionName}</dd>
+                </div>
+                {submitted.notes && (
                   <div>
                     <dt>Notes</dt>
-                    <dd>{preview.notes}</dd>
+                    <dd>{submitted.notes}</dd>
                   </div>
                 )}
               </dl>
