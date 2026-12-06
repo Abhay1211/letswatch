@@ -1,1 +1,167 @@
-{}
+{
+  "br::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "br::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "br::cinesouza.online": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ECONNREFUSED"
+  },
+  "de::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "de::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "eg::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "eg::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "eg::stardima-ir.cartoon.com.im": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
+  },
+  "es::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "es::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "es::futbol-libres.su": {
+    "consecutiveFailures": 1,
+    "previousStatus": "new",
+    "lastFailureReason": "TIMEOUT"
+  },
+  "es::ver2.animeonline.ninja": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "CERT_HAS_EXPIRED"
+  },
+  "fi::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "fi::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "fr::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "fr::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "fr::phenix-scans.co": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ENOTFOUND"
+  },
+  "in::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "in::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "it::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "it::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "jp::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "jp::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "kr::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "kr::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "kr::cokcok10.com": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
+  },
+  "kr::goplay.su": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "nl::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "nl::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "pl::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "pl::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "pt::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "pt::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "pt::wareztuga.io": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ENOTFOUND"
+  },
+  "ru::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "ru::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "us::amcplus.com/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "us::aquareader.org": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 410"
+  },
+  "us::auth.hulu.com/web/login": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "HTTP 404"
+  },
+  "us::fanime.tv": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
+  },
+  "us::fifstream1.gt.tc": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
+  }
+}
