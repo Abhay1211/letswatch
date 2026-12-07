@@ -350,7 +350,8 @@
           "name": "AquaManga",
           "url": "https://aquareader.org/",
           "logo": "./logo/manga/aquamanga.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "Comick",
@@ -582,7 +583,8 @@
           "name": "fifstream1",
           "url": "https://fifstream1.gt.tc/",
           "logo": "./logo/livetv/fifstream1.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "freetvgarden",
@@ -612,7 +614,8 @@
           "name": "Hulu",
           "url": "https://auth.hulu.com/web/login/",
           "logo": "./logo/paid_apps/hulu.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "Netflix",
@@ -672,7 +675,8 @@
           "name": "AMC+",
           "url": "https://www.amcplus.com/login",
           "logo": "./logo/paid_apps/amc+.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         }
       ]
     },

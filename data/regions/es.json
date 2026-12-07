@@ -72,7 +72,8 @@
           "name": "anime ninja",
           "url": "https://ver2.animeonline.ninja/",
           "logo": "./logo/anime/anime-ninja.svg",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "veranimeonline",
@@ -108,7 +109,7 @@
           "name": "FutbolLibre",
           "url": "https://futbol-libres.su/",
           "logo": "./logo/livetv/futbollibre.png",
-          "status": "new",
+          "status": "down",
           "enabled": true
         },
         {
@@ -140,7 +141,8 @@
           "name": "Hulu",
           "url": "https://auth.hulu.com/web/login/",
           "logo": "./logo/paid_apps/hulu.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "Netflix",
@@ -200,7 +202,8 @@
           "name": "AMC+",
           "url": "https://www.amcplus.com/login",
           "logo": "./logo/paid_apps/amc+.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         }
       ]
     },
