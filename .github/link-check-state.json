@@ -72,6 +72,10 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
+  "in::vegamovies.market": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ENOTFOUND"
+  },
   "it::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -145,8 +149,8 @@
     "lastFailureReason": "HTTP 404"
   },
   "us::aniwaves.tv": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "ENOTFOUND"
+    "consecutiveFailures": 2,
+    "lastFailureReason": "ECONNRESET"
   },
   "us::aquareader.org": {
     "consecutiveFailures": 2,
