@@ -287,8 +287,7 @@
           "name": "AniWaves",
           "url": "https://aniwaves.tv/",
           "logo": "./logo/anime/aniwave.png",
-          "enabled": true,
-          "status": "down"
+          "enabled": true
         },
         {
           "name": "Animeheaven",

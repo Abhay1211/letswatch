@@ -51,7 +51,8 @@
           "name": "Vegamovies",
           "url": "https://vegamovies.market/",
           "logo": "./logo/movies_shows/vegamovies.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "HINDILINKS4U",
