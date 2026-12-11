@@ -11,10 +11,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "ECONNREFUSED"
   },
-  "br::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "de::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -23,10 +19,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "de::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "eg::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -34,10 +26,6 @@
   "eg::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
-  },
-  "eg::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
   },
   "es::amcplus.com/login": {
     "consecutiveFailures": 2,
@@ -52,10 +40,6 @@
     "previousStatus": "new",
     "lastFailureReason": "TIMEOUT"
   },
-  "es::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "es::ver2.animeonline.ninja": {
     "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
@@ -68,10 +52,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "fi::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "fr::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -79,10 +59,6 @@
   "fr::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
-  },
-  "fr::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
   },
   "fr::phenix-scans.co": {
     "consecutiveFailures": 2,
@@ -96,13 +72,10 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "in::hdobox.net": {
+  "in::youcineapkpro.com": {
     "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
-  "in::vegamovies.market": {
-    "consecutiveFailures": 2,
-    "lastFailureReason": "ENOTFOUND"
+    "previousStatus": "ok",
+    "lastFailureReason": "HTTP 500"
   },
   "it::amcplus.com/login": {
     "consecutiveFailures": 2,
@@ -112,10 +85,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "it::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "jp::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -123,10 +92,6 @@
   "jp::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
-  },
-  "jp::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
   },
   "kr::amcplus.com/login": {
     "consecutiveFailures": 2,
@@ -144,10 +109,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "kr::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "nl::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -155,10 +116,6 @@
   "nl::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
-  },
-  "nl::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
   },
   "pl::amcplus.com/login": {
     "consecutiveFailures": 2,
@@ -168,10 +125,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "pl::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "pt::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -179,10 +132,6 @@
   "pt::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
-  },
-  "pt::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
   },
   "pt::wareztuga.io": {
     "consecutiveFailures": 2,
@@ -195,10 +144,6 @@
   "ru::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
-  },
-  "ru::hdobox.net": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
   },
   "us::amcplus.com/login": {
     "consecutiveFailures": 2,
@@ -216,8 +161,9 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "TIMEOUT"
   },
-  "us::hdobox.net": {
+  "us::youcineapkpro.com": {
     "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
+    "previousStatus": "new",
+    "lastFailureReason": "HTTP 500"
   }
 }
