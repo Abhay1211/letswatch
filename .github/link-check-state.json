@@ -56,10 +56,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "fr::anime-sama.to": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "fr::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -106,11 +102,6 @@
   },
   "kr::goplay.su": {
     "consecutiveFailures": 2,
-    "lastFailureReason": "HTTP 404"
-  },
-  "kr::ivyflix.com": {
-    "consecutiveFailures": 1,
-    "previousStatus": "new",
     "lastFailureReason": "HTTP 404"
   },
   "nl::amcplus.com/login": {
@@ -164,5 +155,13 @@
   "us::fifstream1.gt.tc": {
     "consecutiveFailures": 2,
     "lastFailureReason": "TIMEOUT"
+  },
+  "us::kagane.org": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
+  },
+  "us::lunarx.to": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ENETUNREACH"
   }
 }
