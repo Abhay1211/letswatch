@@ -344,7 +344,8 @@
           "name": "Kagane",
           "url": "https://kagane.org/",
           "logo": "./logo/manga/kagane.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "AquaManga",
