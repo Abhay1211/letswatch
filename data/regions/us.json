@@ -62,7 +62,8 @@
           "name": "CinemaBZ",
           "url": "https://cinema.army/",
           "logo": "./logo/movies_shows/cinemabz.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "primeflix",
