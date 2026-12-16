@@ -64,15 +64,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
   },
-  "fr::voiranime.cx": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
-  "in::1tamilblasters.shop": {
-    "consecutiveFailures": 1,
-    "previousStatus": "new",
-    "lastFailureReason": "TIMEOUT"
-  },
   "in::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -97,10 +88,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "jp::mangafire.to/home": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "kr::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -117,12 +104,8 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "kr::mangafire.to/home": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "ku::kurdcinama.com": {
-    "consecutiveFailures": 1,
+    "consecutiveFailures": 2,
     "previousStatus": "trusted",
     "lastFailureReason": "TIMEOUT"
   },
@@ -182,16 +165,8 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "TIMEOUT"
   },
-  "us::gotaku.to": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "TIMEOUT"
-  },
   "us::kagane.org": {
     "consecutiveFailures": 2,
-    "lastFailureReason": "TIMEOUT"
-  },
-  "us::mangafire.to/home": {
-    "consecutiveFailures": 1,
     "lastFailureReason": "TIMEOUT"
   }
 }
