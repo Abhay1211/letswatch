@@ -104,11 +104,6 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
-  "ku::kurdcinama.com": {
-    "consecutiveFailures": 2,
-    "previousStatus": "trusted",
-    "lastFailureReason": "TIMEOUT"
-  },
   "nl::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
