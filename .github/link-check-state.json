@@ -44,6 +44,10 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
   },
+  "es::vww.animeflv.one": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
+  },
   "fi::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
