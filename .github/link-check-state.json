@@ -120,6 +120,10 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
+  "pl::tv.eddit.me": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR"
+  },
   "pt::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -139,6 +143,10 @@
   "ru::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
+  },
+  "us::allmanga.to": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
   },
   "us::amcplus.com/login": {
     "consecutiveFailures": 2,
