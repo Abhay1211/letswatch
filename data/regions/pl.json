@@ -102,7 +102,8 @@
           "name": "TV.Eddit.Me",
           "url": "https://tv.eddit.me/",
           "logo": "./logo/livetv/tveddit.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "FreeStream-live1h",

@@ -121,7 +121,7 @@
     "lastFailureReason": "HTTP 404"
   },
   "pl::tv.eddit.me": {
-    "consecutiveFailures": 1,
+    "consecutiveFailures": 2,
     "lastFailureReason": "ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR"
   },
   "pt::amcplus.com/login": {
@@ -145,7 +145,7 @@
     "lastFailureReason": "HTTP 404"
   },
   "us::allmanga.to": {
-    "consecutiveFailures": 1,
+    "consecutiveFailures": 2,
     "lastFailureReason": "TIMEOUT"
   },
   "us::amcplus.com/login": {
@@ -171,5 +171,9 @@
   "us::kagane.org": {
     "consecutiveFailures": 2,
     "lastFailureReason": "TIMEOUT"
+  },
+  "us::movy.sx": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ENOTFOUND"
   }
 }
