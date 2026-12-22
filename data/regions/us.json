@@ -87,7 +87,8 @@
           "name": "Movy",
           "url": "https://www.movy.sx/",
           "logo": "./logo/movies_shows/movy.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "Cinejoy",
