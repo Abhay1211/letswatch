@@ -72,6 +72,10 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
+  "in::multimovies.wtf": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ENOTFOUND"
+  },
   "it::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -143,10 +147,6 @@
   "ru::auth.hulu.com/web/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
-  },
-  "us::allmanga.to": {
-    "consecutiveFailures": 2,
-    "lastFailureReason": "TIMEOUT"
   },
   "us::amcplus.com/login": {
     "consecutiveFailures": 2,

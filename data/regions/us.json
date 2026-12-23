@@ -408,8 +408,7 @@
           "name": "AllManga",
           "url": "https://allmanga.to/",
           "logo": "./logo/manga/allmanga.png",
-          "enabled": true,
-          "status": "down"
+          "enabled": true
         },
         {
           "name": "MangaKakalot",
@@ -469,8 +468,7 @@
           "name": "AllManga",
           "url": "https://allmanga.to/",
           "logo": "./logo/anime/allmanga.png",
-          "enabled": true,
-          "status": "down"
+          "enabled": true
         },
         {
           "name": "King of Shojo",
