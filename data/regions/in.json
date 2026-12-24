@@ -63,7 +63,8 @@
           "name": "Multi movies",
           "url": "https://multimovies.wtf/",
           "logo": "./logo/movies_shows/multi-movies.jpg",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "KMMovies",
