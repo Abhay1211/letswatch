@@ -149,7 +149,7 @@
     "lastFailureReason": "HTTP 404"
   },
   "us::allmanga.to": {
-    "consecutiveFailures": 1,
+    "consecutiveFailures": 2,
     "lastFailureReason": "TIMEOUT"
   },
   "us::amcplus.com/login": {
@@ -179,5 +179,9 @@
   "us::movy.sx": {
     "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
+  },
+  "us::stmify.com": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ETIMEDOUT"
   }
 }
