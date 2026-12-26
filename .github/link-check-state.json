@@ -72,8 +72,16 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
+  "in::moviesmod.free": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "ENOTFOUND"
+  },
   "in::multimovies.wtf": {
     "consecutiveFailures": 2,
+    "lastFailureReason": "ENOTFOUND"
+  },
+  "in::new1.bollyflix.tours": {
+    "consecutiveFailures": 1,
     "lastFailureReason": "ENOTFOUND"
   },
   "it::amcplus.com/login": {
@@ -179,9 +187,5 @@
   "us::movy.sx": {
     "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
-  },
-  "us::stmify.com": {
-    "consecutiveFailures": 1,
-    "lastFailureReason": "ETIMEDOUT"
   }
 }
