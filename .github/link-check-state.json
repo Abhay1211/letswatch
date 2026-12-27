@@ -73,7 +73,7 @@
     "lastFailureReason": "HTTP 404"
   },
   "in::moviesmod.free": {
-    "consecutiveFailures": 1,
+    "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
   },
   "in::multimovies.wtf": {
@@ -81,7 +81,7 @@
     "lastFailureReason": "ENOTFOUND"
   },
   "in::new1.bollyflix.tours": {
-    "consecutiveFailures": 1,
+    "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
   },
   "it::amcplus.com/login": {
@@ -111,6 +111,10 @@
   "kr::cokcok10.com": {
     "consecutiveFailures": 2,
     "lastFailureReason": "TIMEOUT"
+  },
+  "kr::doramasqueen.in": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "UNABLE_TO_GET_ISSUER_CERT_LOCALLY"
   },
   "kr::goplay.su": {
     "consecutiveFailures": 2,

@@ -27,7 +27,8 @@
           "name": "Bollyflix",
           "url": "https://new1.bollyflix.tours/",
           "logo": "./logo/movies_shows/Bollyflix-movies.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "NETNINJA",
@@ -88,7 +89,8 @@
           "name": "moviesmod",
           "url": "https://moviesmod.free/",
           "logo": "./logo/movies_shows/moviesmod.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "world4u",
