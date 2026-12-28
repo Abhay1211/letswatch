@@ -20,7 +20,8 @@
           "name": "Hidrama",
           "url": "https://www.doramasqueen.in/",
           "logo": "./logo/movies_shows/hidrama.png",
-          "enabled": true
+          "enabled": true,
+          "status": "down"
         },
         {
           "name": "goplay.su",
