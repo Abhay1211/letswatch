@@ -27,6 +27,11 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
+  "eg::ddramacafe-tv.rent": {
+    "consecutiveFailures": 1,
+    "previousStatus": "new",
+    "lastFailureReason": "ERR_INVALID_URL"
+  },
   "es::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -43,6 +48,14 @@
   "es::ver2.animeonline.ninja": {
     "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
+  },
+  "es::vww.animeflv.one": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
+  },
+  "es::wwv.veranimes.net": {
+    "consecutiveFailures": 1,
+    "lastFailureReason": "TIMEOUT"
   },
   "fi::amcplus.com/login": {
     "consecutiveFailures": 2,
@@ -82,6 +95,11 @@
   },
   "in::new1.bollyflix.tours": {
     "consecutiveFailures": 2,
+    "lastFailureReason": "ENOTFOUND"
+  },
+  "in::watchanimeworld.one": {
+    "consecutiveFailures": 1,
+    "previousStatus": "trusted",
     "lastFailureReason": "ENOTFOUND"
   },
   "it::amcplus.com/login": {
