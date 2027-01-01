@@ -175,7 +175,7 @@
           "url": "https://watchanimeworld.one/",
           "logo": "./logo/anime/watchanimeworld.png",
           "enabled": true,
-          "status": "trusted"
+          "status": "down"
         },
         {
           "name": "AnimeJoker",
