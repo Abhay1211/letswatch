@@ -27,6 +27,11 @@
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
   },
+  "eg::topcinemaa.here": {
+    "consecutiveFailures": 1,
+    "previousStatus": "new",
+    "lastFailureReason": "TIMEOUT"
+  },
   "es::amcplus.com/login": {
     "consecutiveFailures": 2,
     "lastFailureReason": "HTTP 404"
@@ -61,7 +66,7 @@
     "lastFailureReason": "HTTP 404"
   },
   "fr::flixium.top": {
-    "consecutiveFailures": 1,
+    "consecutiveFailures": 2,
     "lastFailureReason": "ENOTFOUND"
   },
   "fr::phenix-scans.co": {
